@@ -6,7 +6,7 @@ function Show-GCProjectItem {
         [Parameter()][Alias("A")][switch]$AllComments,
         [Parameter()][Alias("E")][switch]$OpenInEditor,
         [Parameter()][Alias("W")][switch]$OpenInBrowser,
-        [Parameter()][Alias("C")][switch]$ClearScreen
+        [Parameter()][Alias("C")][switch]$NotClearScreen
     )
 
     process {
@@ -75,12 +75,6 @@ function Show-GCProjectItem {
             @{Name = "SupportLink"  ; Color = "White"; Prefix = "> Support: " ; BetweenQuotes = $false ; HideIfEmpty = $true }
         )
 
-        # Clear screen before showing item
-        # TODO: remove this when we add this switch in Show-ProjectItem
-        if($ClearScreen){
-            Clear-Host
-        }
-
         $params=@{
             Owner = $owner
             ProjectNumber = $projectNumber
@@ -88,7 +82,7 @@ function Show-GCProjectItem {
             AllComments = $AllComments
             OpenInEditor = $OpenInEditor
             OpenInBrowser = $OpenInBrowser
-            ClearScreen = $ClearScreen
+            NotClearScreen = $NotClearScreen
             FieldsToShow = $fields,$fieldsToShow
         }
 

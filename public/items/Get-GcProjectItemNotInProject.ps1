@@ -1,6 +1,6 @@
 function Get-GcProjectItemNotInProject{
     [CmdletBinding()]
-    [Alias('ggnip')]
+    [Alias('gcnip')]
     param(
         #owner
         [Parameter()][string]$Owner,
@@ -32,4 +32,4 @@ function Get-GcProjectItemNotInProject{
 
     return $ret
 
-} export-ModuleMember -Function Get-GcProjectItemNotInProject -Alias ggnip
+} export-ModuleMember -Function Get-GcProjectItemNotInProject -Alias gcnip

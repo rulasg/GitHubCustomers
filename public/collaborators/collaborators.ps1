@@ -161,7 +161,7 @@ function Set-RepoFile{
     $path = [string]::IsNullOrEmpty($path) ? ".github/collaborators.yml" : $path
     $branch = [string]::IsNullOrEmpty($branch) ? "update-collaborators-$(Get-Date -Format yyyyMMddHHmmss)" : $branch
 
-    "Ended Set-RepoFile for [$Owner/$Repo/$path] on branch [$branch] <<<" | Write-MyDebug -section "repofile"
+    "Set-RepoFile for [$Owner/$Repo/$path] on branch [$branch] >>>" | Write-MyDebug -section "repofile"
 
     # 3) Prepare base64 content
     $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Content))
@@ -196,7 +196,8 @@ function Set-RepoFile{
             -f branch="$branch"
     }
 
-    "Ended Set-RepoFile for [$urlpath] on branch [$branch] <<<" | Write-MyDebug -section "repofile"
+    "Set-RepoFile for [$Owner/$Repo/$path] on branch [$branch] <<<" | Write-MyDebug -section "repofile"
+    "Set-RepoFile for [$urlpath] on branch [$branch] <<<" | Write-MyDebug -section "repofile"
 
 } Export-ModuleMember -Function Set-RepoFile
 

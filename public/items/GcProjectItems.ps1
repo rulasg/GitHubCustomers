@@ -1,19 +1,17 @@
 
 Set-MyInvokeCommandAlias -Alias UpdateProject -Command 'ProjectHelper\Update-Project -owner {owner} -projectNumber {projectnumber}'
+Set-MyInvokeCommandAlias -Alias UpdateProjectAsync -Command 'Import-Module {projecthelper} ; ProjectHelper\Update-Project -owner {owner} -projectNumber {projectnumber}'
 
 class ValidProjectNames : System.Management.Automation.IValidateSetValuesGenerator { [String[]] GetValidValues() { return GetValidProjectNames}}
 class ValidRepoNames : System.Management.Automation.IValidateSetValuesGenerator { [String[]] GetValidValues() { return GetValidRepoNames}}
 
 function Update-GcProject{
     [CmdletBinding()]
-    [Alias("ugp")]
+    [Alias("ucp")]
     param(
         [Parameter()][switch]$IncludeDone,
         [Parameter()][switch]$Force,
         
-        [Parameter()][string]$ProjectNumber,
-        
-        [Parameter()][ValidateSet([ValidRepoNames])][Alias("R")][string]$RepositoryName,
         [Parameter()][ValidateSet([ValidProjectNames])][Alias("P")][string]$ProjectName
     )
 
@@ -24,20 +22,45 @@ function Update-GcProject{
     # Sync single project if specified
     $plist = $gcp.$ProjectName ?? $gcp.Values
 
+    $calls = @()
+
     foreach($project in $plist){
 
+        #TODO: Remove hadcoded path to ProjectHelper module and use a dynamic path instead
         $params = @{
+            projecthelper = "/Users/rulasg/code/ProjectHelper"
             owner=$project.Owner
             projectnumber=$project.ProjectNumber
         }
 
-        $result = Invoke-MyCommand -Command UpdateProject -Parameters $params
+        # $result = Invoke-MyCommand -Command UpdateProject -Parameters $params
+        $call = Invoke-MyCommandAsync -Command UpdateProjectAsync -Parameters $params
 
-        if(-not $result){
-            "Failed to update project [$($project.ProjectName)]." | Write-MyError
+        $calls += $call
+
+        if(-not $call){
+            "Failed calling to update project [$($project.ProjectName)]." | Write-MyError
         }
     }
-} Export-ModuleMember -Function Update-GcProject -Alias ugp
+
+    # Wait for all the jobs to finish
+    $calls | Wait-MyCommandAsync 
+
+    # Process each call
+    foreach($call in $calls){
+        "Update Project [$($call.Parameters.projectnumber)] ..." | Write-MyHost
+        
+        $res = $call | Receive-MyCommandAsync
+
+        # Check for false if update failed
+        if(-not $res){
+            "Failed calling to update project [$($call.Parameters.projectnumber)]." | Write-MyError
+        } else {
+            $res
+        }
+    }
+
+} Export-ModuleMember -Function Update-GcProject -Alias ucp
 
 function Get-GcProjectItems{
     [CmdletBinding()]
